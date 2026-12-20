@@ -35,7 +35,7 @@ describe('API contract', () => {
 
     const corridor = await call('GET', '/corridor');
     expect(corridor.statusCode).toBe(200);
-    expect(JSON.parse(corridor.body).synthetic).toBe(true);
+    expect(JSON.parse(corridor.body).scheduleType).toBe('published_reference');
   });
 
   it('rejects invalid transfer windows, unknown stations, and invalid email with 400', async () => {

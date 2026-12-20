@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchCorridor, fetchScenarios } from './api';
+import { fetchCorridor, fetchHealth, fetchScenarios } from './api';
 import { CreateTripScreen } from './components/CreateTripScreen';
 import { LiveTripScreen } from './components/LiveTripScreen';
 import type { CorridorData, ScenarioSummary } from './types';
@@ -14,6 +14,7 @@ export default function App() {
   const [tripId, setTripId] = useState<string | null>(() => readTripIdFromHash());
   const [corridor, setCorridor] = useState<CorridorData | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [liveFeedConfigured, setLiveFeedConfigured] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,10 +24,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    Promise.all([fetchCorridor(), fetchScenarios()])
-      .then(([c, s]) => {
+    Promise.all([fetchCorridor(), fetchScenarios(), fetchHealth().catch(() => null)])
+      .then(([c, s, h]) => {
         setCorridor(c);
         setScenarios(s);
+        setLiveFeedConfigured(Boolean(h?.liveFeedConfigured));
       })
       .catch((err) => {
         setLoadError(err instanceof Error ? err.message : 'Unable to reach Fog Mode API');
@@ -48,14 +50,16 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">
-            FM
+            CN
           </div>
           <div>
-            <h1 className="brand-title">Fog Mode</h1>
+            <h1 className="brand-title">Fog Mode · Catchnext</h1>
             <p className="brand-sub">Connection risk & backup alerts</p>
           </div>
         </div>
-        <span className="badge">Synthetic data</span>
+        <span className="badge">
+          {corridor?.scheduleType === 'published_reference' ? 'Ref. schedule' : 'Synthetic data'}
+        </span>
       </header>
 
       {loadError && !tripId && (
@@ -74,7 +78,12 @@ export default function App() {
       {tripId ? (
         <LiveTripScreen tripId={tripId} onBack={navigateHome} />
       ) : (
-        <CreateTripScreen corridor={corridor} scenarios={scenarios} onCreated={navigateToTrip} />
+        <CreateTripScreen
+          corridor={corridor}
+          scenarios={scenarios}
+          liveFeedConfigured={liveFeedConfigured}
+          onCreated={navigateToTrip}
+        />
       )}
     </div>
   );

@@ -23,7 +23,7 @@ function loadScenario(id: string): ScenarioDefinition {
 
 function runGoldenScenario(scenarioId: string, preset: 'solo' | 'standard' | 'family' = 'standard') {
   const scenario = loadScenario(scenarioId);
-  const adapter = new ReplayAdapter(scenario, 'golden-trip', '90001');
+  const adapter = new ReplayAdapter(scenario, 'golden-trip', '12302');
   const ticks = buildReplayTicks(scenario);
 
   let trip: TripRecord = {
@@ -36,14 +36,14 @@ function runGoldenScenario(scenarioId: string, preset: 'solo' | 'standard' | 'fa
     replayStartedAt: '2026-12-21T10:00:00+05:30',
     replaySpeed: 60,
     leg1: {
-      trainNo: '90001',
+      trainNo: '12302',
       date: '2026-12-21',
       transferStation: 'CNB',
-      schedArr: '2026-12-21T18:40:00+05:30',
+      schedArr: '2026-12-21T21:30:00+05:30',
     },
     leg2: {
-      trainNo: '90002',
-      schedDep: '2026-12-21T19:10:00+05:30',
+      trainNo: '12310',
+      schedDep: '2026-12-21T21:55:00+05:30',
       destination: 'PRYJ',
     },
     preset,
@@ -83,7 +83,7 @@ function runGoldenScenario(scenarioId: string, preset: 'solo' | 'standard' | 'fa
   return { trip, alerts };
 }
 
-describe('golden scenarios', () => {
+describe('golden scenarios (real NDLS–CNB–PRYJ reference schedule)', () => {
   it('on_time sends zero alerts', () => {
     const { alerts } = runGoldenScenario('on_time');
     expect(alerts).toHaveLength(0);
@@ -96,20 +96,20 @@ describe('golden scenarios', () => {
     expect(trip.evalHistory.every((h) => h.state === 'OK' || h.state === 'WATCH')).toBe(true);
   });
 
-  it('slips_past_threshold sends one AT_RISK then one LIKELY_MISSED, each with a backup', () => {
+  it('slips_past_threshold sends one AT_RISK then one LIKELY_MISSED, each with real backup 14006 (00:20)', () => {
     const { alerts } = runGoldenScenario('slips_past_threshold');
     expect(alerts.map((a) => a.type)).toEqual(['AT_RISK', 'LIKELY_MISSED']);
     for (const alert of alerts) {
       expect(alert.backup).not.toBeNull();
-      expect(alert.backup?.trainNo).toBe('90004');
-      expect(alert.message).toContain('19:55');
+      expect(alert.backup?.trainNo).toBe('14006');
+      expect(alert.message).toContain('00:20');
     }
   });
 
   it('feed_goes_silent sends one UNCERTAIN alert and at most one AT_RISK escalation after it', () => {
     const { alerts } = runGoldenScenario('feed_goes_silent');
     expect(alerts[0]?.type).toBe('UNCERTAIN');
-    expect(alerts[0]?.message).toContain('No update from train 90001');
+    expect(alerts[0]?.message).toContain('No update from train 12302');
     expect(alerts.length).toBeLessThanOrEqual(2);
     if (alerts.length === 2) {
       expect(alerts[1]?.type).toBe('AT_RISK');

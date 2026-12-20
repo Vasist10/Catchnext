@@ -1,6 +1,7 @@
 import type {
   AlertItem,
   CorridorData,
+  HealthResponse,
   PresetId,
   ScenarioSummary,
   TimelineResponse,
@@ -36,6 +37,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export async function fetchHealth(): Promise<HealthResponse> {
+  return request<HealthResponse>('/health');
+}
+
 export async function fetchCorridor(): Promise<CorridorData> {
   return request<CorridorData>('/corridor');
 }
@@ -50,9 +55,9 @@ export interface CreateTripPayload {
   leg2: { trainNo: string; schedDep: string; destination: string };
   preset: PresetId;
   contact?: { email?: string };
-  mode: 'replay';
-  scenarioId: string;
-  speed: number;
+  mode: 'replay' | 'live';
+  scenarioId?: string;
+  speed?: number;
 }
 
 export async function createTrip(payload: CreateTripPayload): Promise<{ tripId: string }> {

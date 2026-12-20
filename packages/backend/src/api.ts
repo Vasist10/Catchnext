@@ -99,7 +99,9 @@ export async function handleApiRequest(
         ok: true,
         service: 'fog-mode-api',
         timestamp: nowIso,
-        syntheticData: true,
+        syntheticData: staticData.corridor.synthetic,
+        scheduleType: 'published_reference',
+        liveFeedConfigured: Boolean(process.env.LIVE_RAIL_API_URL),
         scenariosLoaded: staticData.scenarios.length,
       },
       corsOrigin

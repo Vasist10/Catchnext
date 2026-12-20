@@ -1,12 +1,16 @@
+import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
 import {
   ConditionalCheckFailedError,
+  LiveAdapter,
   addMinutesIso,
   buildLiveTrainKey,
   buildStationDateKey,
+  createHttpLiveFeedFetcher,
   createOutboxAlertRecord,
   epochMsToIstIso,
   evaluateTrip,
   type AlertRecord,
+  type LiveFeedFetcher,
   type ObservationRecord,
   type TimetableItem,
   type TripRecord,
@@ -16,10 +20,40 @@ import { createDynamoStoreFromEnv } from '../dynamoStore.js';
 import { emitDecisionLog, emitEmfMetric } from '../observability.js';
 
 const store = createDynamoStoreFromEnv();
+const ssm = new SSMClient({});
+const LIVE_RAIL_API_URL = process.env.LIVE_RAIL_API_URL ?? '';
+const LIVE_RAIL_API_KEY_PARAM = process.env.LIVE_RAIL_API_KEY_PARAM ?? '';
+const LIVE_RAIL_API_KEY_HEADER = process.env.LIVE_RAIL_API_KEY_HEADER ?? 'x-api-key';
+
+let cachedApiKey: string | undefined;
+let apiKeyLoaded = false;
+
+async function getLiveFetcher(): Promise<LiveFeedFetcher | null> {
+  if (!LIVE_RAIL_API_URL) return null;
+  if (!apiKeyLoaded && LIVE_RAIL_API_KEY_PARAM) {
+    try {
+      const res = await ssm.send(
+        new GetParameterCommand({ Name: LIVE_RAIL_API_KEY_PARAM, WithDecryption: true })
+      );
+      cachedApiKey = res.Parameter?.Value;
+    } catch (err) {
+      console.warn('Could not load LIVE_RAIL_API_KEY_PARAM from SSM', String(err));
+    } finally {
+      apiKeyLoaded = true;
+    }
+  }
+  return createHttpLiveFeedFetcher({
+    endpointUrl: LIVE_RAIL_API_URL,
+    apiKey: cachedApiKey,
+    apiKeyHeader: LIVE_RAIL_API_KEY_HEADER,
+    timeoutMs: 5000,
+  });
+}
 
 /**
  * Scheduled every minute by EventBridge Scheduler.
- * Loads due ACTIVE live trips, fetches one observation per unique trainKey,
+ * Loads due ACTIVE live trips, fetches one observation per unique trainKey
+ * (via LiveAdapter if configured, otherwise reading latest persisted observation),
  * evaluates each trip with the shared fog-core pipeline, and atomically
  * writes trip state + PENDING alert outbox record (zero direct SNS calls).
  */
@@ -27,6 +61,7 @@ export async function handler(): Promise<{ evaluated: number; alertsCreated: num
   const nowIso = epochMsToIstIso(Date.now());
   const staticData = loadStaticData();
   const dueTrips = await store.listDueTrips(nowIso, 100);
+  const liveFetcher = dueTrips.length > 0 ? await getLiveFetcher() : null;
 
   // Deduplicate observations per unique trainKey
   const obsCache = new Map<string, ObservationRecord | null>();
@@ -38,7 +73,21 @@ export async function handler(): Promise<{ evaluated: number; alertsCreated: num
   for (const trip of dueTrips) {
     const trainKey = buildLiveTrainKey(trip.leg1.trainNo, trip.leg1.date);
     if (!obsCache.has(trainKey)) {
-      obsCache.set(trainKey, await store.getLatestObservation(trainKey, nowIso));
+      const previous = await store.getLatestObservation(trainKey, nowIso);
+      if (liveFetcher) {
+        const adapter = new LiveAdapter(trip.leg1.trainNo, trip.leg1.date, liveFetcher, previous);
+        const refreshed = await adapter.refresh(nowIso);
+        if (refreshed.fetchedFresh && refreshed.observation) {
+          await store.putObservation(refreshed.observation);
+        } else if (refreshed.error) {
+          console.warn(
+            JSON.stringify({ event: 'live_feed_fallback', trainKey, error: refreshed.error })
+          );
+        }
+        obsCache.set(trainKey, refreshed.observation);
+      } else {
+        obsCache.set(trainKey, previous);
+      }
     }
     const observation = obsCache.get(trainKey) ?? null;
 

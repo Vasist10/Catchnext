@@ -19,8 +19,8 @@ async function main() {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
-      leg1: { trainNo: '90001', date: '2026-12-21', transferStation: 'CNB', schedArr: '18:40' },
-      leg2: { trainNo: '90002', schedDep: '19:10', destination: 'PRYJ' },
+      leg1: { trainNo: '12302', date: '2026-12-21', transferStation: 'CNB', schedArr: '21:30' },
+      leg2: { trainNo: '12310', schedDep: '21:55', destination: 'PRYJ' },
       preset: 'standard',
       mode: 'replay',
       scenarioId: 'slips_past_threshold',

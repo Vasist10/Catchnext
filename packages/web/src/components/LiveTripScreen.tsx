@@ -88,10 +88,18 @@ export function LiveTripScreen({ tripId, onBack }: LiveTripScreenProps) {
         <button type="button" className="link-btn" onClick={onBack}>
           ← New trip
         </button>
-        {trip?.mode === 'replay' && (
+        {trip?.mode === 'replay' ? (
           <span className="badge badge-sim">Simulated feed · {trip.scenarioId}</span>
-        )}
+        ) : trip?.mode === 'live' ? (
+          <span className="badge">Live mode (LiveAdapter)</span>
+        ) : null}
       </div>
+
+      {trip?.hasEmail && (
+        <div className="card small muted" style={{ padding: '10px 14px' }}>
+          Email alerts enabled: confirm the AWS SNS subscription email in your inbox to receive alerts for this trip.
+        </div>
+      )}
 
       {error && (
         <div className="error-box" role="alert">

@@ -9,5 +9,6 @@ export * from './templates.js';
 export * from './policy.js';
 export * from './evaluate.js';
 export * from './scenarios.js';
+export * from './liveAdapter.js';
 export * from './validation.js';
 export * from './store.js';

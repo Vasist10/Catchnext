@@ -1,6 +1,8 @@
 {
-  "synthetic": true,
-  "label": "Synthetic winter fog corridor (NDLS–CNB–PRYJ) for demo and testing",
+  "synthetic": false,
+  "scheduleType": "published_reference",
+  "platformNumbersIllustrative": true,
+  "label": "Published NDLS–CNB–PRYJ reference schedule (platform numbers illustrative; delay feed simulated in replay mode)",
   "timezoneOffset": "+05:30",
   "corridor": "New Delhi to Kanpur Central to Prayagraj Junction",
   "stations": [
@@ -14,48 +16,84 @@
     { "code": "PRYJ", "name": "Prayagraj Junction", "walkAddOnMin": 0 }
   ],
   "segments": [
-    { "from": "NDLS", "to": "GZB", "scheduledMin": 30 },
-    { "from": "GZB", "to": "ALJN", "scheduledMin": 80 },
+    { "from": "NDLS", "to": "GZB", "scheduledMin": 28 },
+    { "from": "GZB", "to": "ALJN", "scheduledMin": 77 },
     { "from": "ALJN", "to": "TDL", "scheduledMin": 65 },
-    { "from": "TDL", "to": "ETW", "scheduledMin": 60 },
-    { "from": "ETW", "to": "CNB", "scheduledMin": 95 },
+    { "from": "TDL", "to": "ETW", "scheduledMin": 55 },
+    { "from": "ETW", "to": "CNB", "scheduledMin": 90 },
     { "from": "CNB", "to": "FTP", "scheduledMin": 55 },
-    { "from": "FTP", "to": "PRYJ", "scheduledMin": 85 }
+    { "from": "FTP", "to": "PRYJ", "scheduledMin": 80 }
   ],
   "sampleDate": "2026-12-21",
   "sampleTrips": [
     {
-      "label": "NDLS → CNB → PRYJ (Evening Fog Demo)",
+      "label": "12302 Howrah Rajdhani → 12310 Tejas Rajdhani (25 min, far backup)",
       "leg1": {
-        "trainNo": "90001",
-        "name": "Winter Fog Express (Synthetic)",
+        "trainNo": "12302",
+        "name": "Howrah Rajdhani Express",
         "date": "2026-12-21",
         "origin": "NDLS",
         "transferStation": "CNB",
-        "schedArr": "2026-12-21T18:40:00+05:30"
+        "schedArr": "2026-12-21T21:30:00+05:30"
       },
       "leg2": {
-        "trainNo": "90002",
-        "name": "Sangam Link Express (Synthetic)",
-        "schedDep": "2026-12-21T19:10:00+05:30",
+        "trainNo": "12310",
+        "name": "Rajendra Nagar Tejas Rajdhani",
+        "schedDep": "2026-12-21T21:55:00+05:30",
         "destination": "PRYJ",
         "platform": "4"
       }
     },
     {
-      "label": "NDLS → CNB → PRYJ (Tight 20-min Transfer)",
+      "label": "12034 Shatabdi → 12424 Dibrugarh Rajdhani (15 min, tight)",
       "leg1": {
-        "trainNo": "90011",
-        "name": "Gomti Night Special (Synthetic)",
+        "trainNo": "12034",
+        "name": "NDLS–CNB Shatabdi Express",
         "date": "2026-12-21",
         "origin": "NDLS",
         "transferStation": "CNB",
-        "schedArr": "2026-12-21T19:30:00+05:30"
+        "schedArr": "2026-12-21T20:50:00+05:30"
       },
       "leg2": {
-        "trainNo": "90004",
-        "name": "Prayag Rajdhani Link (Synthetic)",
-        "schedDep": "2026-12-21T19:55:00+05:30",
+        "trainNo": "12424",
+        "name": "Dibrugarh Rajdhani Express",
+        "schedDep": "2026-12-21T21:05:00+05:30",
+        "destination": "PRYJ",
+        "platform": "3"
+      }
+    },
+    {
+      "label": "12034 Shatabdi → 12306 Kolkata Rajdhani (45 min, close backups)",
+      "leg1": {
+        "trainNo": "12034",
+        "name": "NDLS–CNB Shatabdi Express",
+        "date": "2026-12-21",
+        "origin": "NDLS",
+        "transferStation": "CNB",
+        "schedArr": "2026-12-21T20:50:00+05:30"
+      },
+      "leg2": {
+        "trainNo": "12306",
+        "name": "Kolkata Rajdhani Express",
+        "schedDep": "2026-12-21T21:35:00+05:30",
+        "destination": "PRYJ",
+        "platform": "5"
+      }
+    },
+    {
+      "label": "12420 Gomti Express → 12424 Dibrugarh Rajdhani (80 min)",
+      "leg1": {
+        "trainNo": "12420",
+        "name": "Gomti Express",
+        "date": "2026-12-21",
+        "origin": "NDLS",
+        "transferStation": "CNB",
+        "schedArr": "2026-12-21T19:45:00+05:30"
+      },
+      "leg2": {
+        "trainNo": "12424",
+        "name": "Dibrugarh Rajdhani Express",
+        "schedDep": "2026-12-21T21:05:00+05:30",
         "destination": "PRYJ",
         "platform": "3"
       }

@@ -15,6 +15,18 @@ Parameters:
     Type: String
     Default: ''
     Description: Optional Telegram chat ID for forwarding alerts
+  LiveRailApiUrl:
+    Type: String
+    Default: ''
+    Description: Optional live train status endpoint URL (accepts {trainNo}/{date} or query params)
+  LiveRailApiKeyParam:
+    Type: String
+    Default: '/fog-mode/live-rail-api-key'
+    Description: SSM SecureString parameter name holding optional live rail API key
+  LiveRailApiKeyHeader:
+    Type: String
+    Default: 'x-api-key'
+    Description: HTTP header name for the live rail API key
 
 Globals:
   Function:
@@ -187,6 +199,7 @@ Resources:
         Variables:
           REPLAY_RUNNER_FUNCTION_NAME: !Ref ReplayRunnerFunction
           ALERT_TOPIC_ARN: !Ref FogModeAlertsTopic
+          LIVE_RAIL_API_URL: !Ref LiveRailApiUrl
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref FogTripsTable
@@ -271,6 +284,11 @@ Resources:
       CodeUri: packages/backend/bundle
       Handler: handlers/monitor.handler
       Timeout: 60
+      Environment:
+        Variables:
+          LIVE_RAIL_API_URL: !Ref LiveRailApiUrl
+          LIVE_RAIL_API_KEY_PARAM: !Ref LiveRailApiKeyParam
+          LIVE_RAIL_API_KEY_HEADER: !Ref LiveRailApiKeyHeader
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref FogTripsTable
@@ -280,6 +298,11 @@ Resources:
             TableName: !Ref FogAlertsTable
         - DynamoDBReadPolicy:
             TableName: !Ref FogTimetableTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${LiveRailApiKeyParam}
       Events:
         EveryMinute:
           Type: ScheduleV2

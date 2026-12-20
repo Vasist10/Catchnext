@@ -29,11 +29,23 @@ export interface SampleTrip {
 
 export interface CorridorData {
   synthetic: boolean;
+  scheduleType?: string;
+  platformNumbersIllustrative?: boolean;
   label: string;
   corridor: string;
   stations: CorridorStation[];
   sampleDate: string;
   sampleTrips: SampleTrip[];
+}
+
+export interface HealthResponse {
+  ok: boolean;
+  service: string;
+  timestamp: string;
+  syntheticData: boolean;
+  scheduleType?: string;
+  liveFeedConfigured?: boolean;
+  scenariosLoaded: number;
 }
 
 export interface ScenarioSummary {

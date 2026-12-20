@@ -1,20 +1,20 @@
 {
   "id": "slips_past_threshold",
   "title": "Slips past threshold",
-  "description": "Delay steps from 5 to 28 minutes as fog thickens, triggering AT_RISK then LIKELY_MISSED with backup train.",
+  "description": "Delay steps from 4 to 26 minutes as fog thickens, triggering AT_RISK then LIKELY_MISSED with real backup train.",
   "expectedAlerts": ["AT_RISK", "LIKELY_MISSED"],
   "demonstrates": "Alert timing and fallback ranker",
-  "virtualStart": "2026-12-21T17:40:00+05:30",
-  "virtualEnd": "2026-12-21T18:30:00+05:30",
+  "virtualStart": "2026-12-21T20:30:00+05:30",
+  "virtualEnd": "2026-12-21T21:20:00+05:30",
   "evalStepMin": 2,
   "reports": [
-    { "t": "2026-12-21T17:40:00+05:30", "delayMin": 5, "lastStation": "ETW" },
-    { "t": "2026-12-21T17:46:00+05:30", "delayMin": 10, "lastStation": "ETW" },
-    { "t": "2026-12-21T17:52:00+05:30", "delayMin": 16, "lastStation": "ETW" },
-    { "t": "2026-12-21T17:58:00+05:30", "delayMin": 22, "lastStation": "ETW" },
-    { "t": "2026-12-21T18:04:00+05:30", "delayMin": 22, "lastStation": "ETW" },
-    { "t": "2026-12-21T18:10:00+05:30", "delayMin": 28, "lastStation": "ETW" },
-    { "t": "2026-12-21T18:16:00+05:30", "delayMin": 28, "lastStation": "ETW" },
-    { "t": "2026-12-21T18:22:00+05:30", "delayMin": 28, "lastStation": "ETW" }
+    { "t": "2026-12-21T20:30:00+05:30", "delayMin": 4, "lastStation": "ETW" },
+    { "t": "2026-12-21T20:36:00+05:30", "delayMin": 7, "lastStation": "ETW" },
+    { "t": "2026-12-21T20:42:00+05:30", "delayMin": 18, "lastStation": "ETW" },
+    { "t": "2026-12-21T20:48:00+05:30", "delayMin": 18, "lastStation": "ETW" },
+    { "t": "2026-12-21T20:54:00+05:30", "delayMin": 26, "lastStation": "ETW" },
+    { "t": "2026-12-21T21:00:00+05:30", "delayMin": 26, "lastStation": "ETW" },
+    { "t": "2026-12-21T21:06:00+05:30", "delayMin": 26, "lastStation": "ETW" },
+    { "t": "2026-12-21T21:12:00+05:30", "delayMin": 26, "lastStation": "ETW" }
   ]
 }

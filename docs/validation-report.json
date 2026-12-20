@@ -1,0 +1,44 @@
+{
+  "datasetType": "synthetic_log_normal_stress_benchmark",
+  "source": "Generated deterministic winter-fog benchmark (seed=20261221)",
+  "note": "Synthetic stress benchmark only — NOT historical Indian Railways calibration data.",
+  "samples": 2000,
+  "brierScore": 0.0824,
+  "logLoss": 0.2675,
+  "arrivalDelayMaeMin": 5.52,
+  "falseAlertRate": 0.1667,
+  "missedRiskRate": 0.25,
+  "reliability": [
+    {
+      "label": "0–20%",
+      "count": 1185,
+      "meanPredicted": 0.03,
+      "observedMissRate": 0.03
+    },
+    {
+      "label": "20–40%",
+      "count": 195,
+      "meanPredicted": 0.292,
+      "observedMissRate": 0.313
+    },
+    {
+      "label": "40–60%",
+      "count": 186,
+      "meanPredicted": 0.494,
+      "observedMissRate": 0.575
+    },
+    {
+      "label": "60–80%",
+      "count": 158,
+      "meanPredicted": 0.702,
+      "observedMissRate": 0.734
+    },
+    {
+      "label": "80–100%",
+      "count": 276,
+      "meanPredicted": 0.925,
+      "observedMissRate": 0.942
+    }
+  ],
+  "generatedAt": "2026-12-20T12:44:38.529Z"
+}

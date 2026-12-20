@@ -9,7 +9,7 @@ export function BackupList({ nextService, backups }: BackupListProps) {
   return (
     <section className="card" aria-labelledby="backups-title">
       <h2 id="backups-title" className="card-title">
-        Backup trains (synthetic timetable)
+        Backup trains (published schedule)
       </h2>
       {backups.length === 0 ? (
         <p className="muted small" style={{ margin: 0 }}>

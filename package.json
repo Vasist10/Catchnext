@@ -19,7 +19,8 @@
     "local": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/localServer.js",
     "dev:web": "npm run dev --workspace=@fog-mode/web",
     "seed": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/seedTimetable.js",
-    "smoke": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/smokeTest.js"
+    "smoke": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/smokeTest.js",
+    "validate": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/validateModel.js"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
