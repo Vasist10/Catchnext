@@ -1,0 +1,31 @@
+{
+  "name": "fog-mode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Probabilistic rail connection risk monitor and alert pipeline",
+  "type": "module",
+  "workspaces": [
+    "packages/fog-core",
+    "packages/backend",
+    "packages/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && npm run build --workspace=@fog-mode/web",
+    "bundle:lambdas": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/scripts/bundleLambdas.mjs",
+    "typecheck": "npm run typecheck --workspace=@fog-mode/core && npm run typecheck --workspace=@fog-mode/backend && npm run typecheck --workspace=@fog-mode/web",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "local": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/localServer.js",
+    "dev:web": "npm run dev --workspace=@fog-mode/web",
+    "seed": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/seedTimetable.js",
+    "smoke": "npm run build --workspace=@fog-mode/core && npm run build --workspace=@fog-mode/backend && node packages/backend/dist/scripts/smokeTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "^2.1.8",
+    "fast-check": "^3.23.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

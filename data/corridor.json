@@ -1,0 +1,64 @@
+{
+  "synthetic": true,
+  "label": "Synthetic winter fog corridor (NDLS–CNB–PRYJ) for demo and testing",
+  "timezoneOffset": "+05:30",
+  "corridor": "New Delhi to Kanpur Central to Prayagraj Junction",
+  "stations": [
+    { "code": "NDLS", "name": "New Delhi", "walkAddOnMin": 0 },
+    { "code": "GZB", "name": "Ghaziabad", "walkAddOnMin": 0 },
+    { "code": "ALJN", "name": "Aligarh Junction", "walkAddOnMin": 0 },
+    { "code": "TDL", "name": "Tundla Junction", "walkAddOnMin": 0 },
+    { "code": "ETW", "name": "Etawah Junction", "walkAddOnMin": 0 },
+    { "code": "CNB", "name": "Kanpur Central", "walkAddOnMin": 0 },
+    { "code": "FTP", "name": "Fatehpur", "walkAddOnMin": 0 },
+    { "code": "PRYJ", "name": "Prayagraj Junction", "walkAddOnMin": 0 }
+  ],
+  "segments": [
+    { "from": "NDLS", "to": "GZB", "scheduledMin": 30 },
+    { "from": "GZB", "to": "ALJN", "scheduledMin": 80 },
+    { "from": "ALJN", "to": "TDL", "scheduledMin": 65 },
+    { "from": "TDL", "to": "ETW", "scheduledMin": 60 },
+    { "from": "ETW", "to": "CNB", "scheduledMin": 95 },
+    { "from": "CNB", "to": "FTP", "scheduledMin": 55 },
+    { "from": "FTP", "to": "PRYJ", "scheduledMin": 85 }
+  ],
+  "sampleDate": "2026-12-21",
+  "sampleTrips": [
+    {
+      "label": "NDLS → CNB → PRYJ (Evening Fog Demo)",
+      "leg1": {
+        "trainNo": "90001",
+        "name": "Winter Fog Express (Synthetic)",
+        "date": "2026-12-21",
+        "origin": "NDLS",
+        "transferStation": "CNB",
+        "schedArr": "2026-12-21T18:40:00+05:30"
+      },
+      "leg2": {
+        "trainNo": "90002",
+        "name": "Sangam Link Express (Synthetic)",
+        "schedDep": "2026-12-21T19:10:00+05:30",
+        "destination": "PRYJ",
+        "platform": "4"
+      }
+    },
+    {
+      "label": "NDLS → CNB → PRYJ (Tight 20-min Transfer)",
+      "leg1": {
+        "trainNo": "90011",
+        "name": "Gomti Night Special (Synthetic)",
+        "date": "2026-12-21",
+        "origin": "NDLS",
+        "transferStation": "CNB",
+        "schedArr": "2026-12-21T19:30:00+05:30"
+      },
+      "leg2": {
+        "trainNo": "90004",
+        "name": "Prayag Rajdhani Link (Synthetic)",
+        "schedDep": "2026-12-21T19:55:00+05:30",
+        "destination": "PRYJ",
+        "platform": "3"
+      }
+    }
+  ]
+}

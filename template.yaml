@@ -1,0 +1,425 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fog Mode — serverless probabilistic rail connection risk monitor and alert pipeline
+
+Parameters:
+  CorsOrigin:
+    Type: String
+    Default: '*'
+    Description: Amplify Hosting domain allowed by HTTP API CORS (restrict in production)
+  TelegramBotTokenParam:
+    Type: String
+    Default: '/fog-mode/telegram-bot-token'
+    Description: SSM SecureString parameter name holding Telegram bot token
+  TelegramChatId:
+    Type: String
+    Default: ''
+    Description: Optional Telegram chat ID for forwarding alerts
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    Timeout: 30
+    MemorySize: 256
+    Tracing: Active
+    Environment:
+      Variables:
+        TRIPS_TABLE: !Ref FogTripsTable
+        OBSERVATIONS_TABLE: !Ref FogObservationsTable
+        ALERTS_TABLE: !Ref FogAlertsTable
+        TIMETABLE_TABLE: !Ref FogTimetableTable
+        CORS_ORIGIN: !Ref CorsOrigin
+        NODE_OPTIONS: --enable-source-maps
+
+Resources:
+  # -------------------------
+  # DynamoDB Tables (On-Demand)
+  # -------------------------
+  FogTripsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogTrips
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: tripId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: nextEvalAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: tripId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: due-index
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: nextEvalAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  FogObservationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogObservations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: trainKey
+          AttributeType: S
+        - AttributeName: observedAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: trainKey
+          KeyType: HASH
+        - AttributeName: observedAt
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  FogAlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogAlerts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: tripId
+          AttributeType: S
+        - AttributeName: sortKey
+          AttributeType: S
+        - AttributeName: deliveryStatus
+          AttributeType: S
+        - AttributeName: nextAttemptAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: tripId
+          KeyType: HASH
+        - AttributeName: sortKey
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: delivery-index
+          KeySchema:
+            - AttributeName: deliveryStatus
+              KeyType: HASH
+            - AttributeName: nextAttemptAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  FogTimetableTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogTimetable
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: stationDate
+          AttributeType: S
+        - AttributeName: schedDep
+          AttributeType: S
+      KeySchema:
+        - AttributeName: stationDate
+          KeyType: HASH
+        - AttributeName: schedDep
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+
+  # -------------------------
+  # SNS Topic & DLQ
+  # -------------------------
+  FogModeAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: FogModeAlerts
+
+  TelegramForwarderDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: FogModeTelegramDLQ
+      MessageRetentionPeriod: 1209600
+
+  # -------------------------
+  # HTTP API Gateway (Throttled)
+  # -------------------------
+  FogHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsOrigin
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+
+  # -------------------------
+  # Lambda Functions (Least Privilege)
+  # -------------------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: packages/backend/bundle
+      Handler: handlers/api.handler
+      Environment:
+        Variables:
+          REPLAY_RUNNER_FUNCTION_NAME: !Ref ReplayRunnerFunction
+          ALERT_TOPIC_ARN: !Ref FogModeAlertsTopic
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTripsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogAlertsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref FogObservationsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref FogTimetableTable
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ReplayRunnerFunction
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Subscribe
+              Resource: !Ref FogModeAlertsTopic
+      Events:
+        ProxyRoot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /health
+            Method: GET
+        Scenarios:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /scenarios
+            Method: GET
+        Corridor:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /corridor
+            Method: GET
+        CreateTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips
+            Method: POST
+        GetTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips/{id}
+            Method: GET
+        PatchTrip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips/{id}
+            Method: PATCH
+        GetAlerts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips/{id}/alerts
+            Method: GET
+        GetTimeline:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips/{id}/timeline
+            Method: GET
+        RestartReplay:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogHttpApi
+            Path: /trips/{id}/replay/restart
+            Method: POST
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ApiFunction}
+      RetentionInDays: 14
+
+  MonitorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: packages/backend/bundle
+      Handler: handlers/monitor.handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTripsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogObservationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogAlertsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref FogTimetableTable
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 minute)
+            Description: Evaluate due ACTIVE live trips every minute
+
+  MonitorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${MonitorFunction}
+      RetentionInDays: 14
+
+  ReplayRunnerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: packages/backend/bundle
+      Handler: handlers/replayRunner.handler
+      Timeout: 90
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTripsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogObservationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogAlertsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref FogTimetableTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - lambda:InvokeFunction
+              Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-ReplayRunnerFunction-*
+
+  ReplayRunnerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ReplayRunnerFunction}
+      RetentionInDays: 14
+
+  NotificationDispatcherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: packages/backend/bundle
+      Handler: handlers/notificationDispatcher.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          ALERT_TOPIC_ARN: !Ref FogModeAlertsTopic
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogAlertsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FogModeAlertsTopic.TopicName
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 minute)
+            Description: Dispatch PENDING and RETRY_WAIT outbox alerts to SNS
+
+  DispatcherLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${NotificationDispatcherFunction}
+      RetentionInDays: 14
+
+  TelegramForwarderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: packages/backend/bundle
+      Handler: handlers/telegramForwarder.handler
+      DeadLetterQueue:
+        Type: SQS
+        TargetArn: !GetAtt TelegramForwarderDLQ.Arn
+      Environment:
+        Variables:
+          TELEGRAM_BOT_TOKEN_PARAM: !Ref TelegramBotTokenParam
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TelegramBotTokenParam}
+      Events:
+        AlertSubscription:
+          Type: SNS
+          Properties:
+            Topic: !Ref FogModeAlertsTopic
+
+  TelegramLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${TelegramForwarderFunction}
+      RetentionInDays: 14
+
+  # -------------------------
+  # CloudWatch Alarms
+  # -------------------------
+  MonitorErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Fog Mode monitor Lambda reported errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref MonitorFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  TelegramDLQAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Fog Mode Telegram forwarder DLQ has messages
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt TelegramForwarderDLQ.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API endpoint URL (pass as VITE_API_URL to Amplify)
+    Value: !Sub https://${FogHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod
+  AlertTopicArn:
+    Description: SNS topic ARN for Fog Mode alerts
+    Value: !Ref FogModeAlertsTopic
+  TripsTableName:
+    Value: !Ref FogTripsTable
+  TimetableTableName:
+    Value: !Ref FogTimetableTable

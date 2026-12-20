@@ -1,0 +1,98 @@
+[
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T18:55:00+05:30",
+    "trainNo": "90000",
+    "name": "Kanpur Local MEMU (Synthetic)",
+    "platform": "1",
+    "stopsAfter": ["FTP"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T19:10:00+05:30",
+    "trainNo": "90002",
+    "name": "Sangam Link Express (Synthetic)",
+    "platform": "4",
+    "stopsAfter": ["FTP", "PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T19:22:00+05:30",
+    "trainNo": "90003",
+    "name": "Unnao–Fatehpur Passenger (Synthetic)",
+    "platform": "6",
+    "stopsAfter": ["FTP"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T19:55:00+05:30",
+    "trainNo": "90004",
+    "name": "Prayag Rajdhani Link (Synthetic)",
+    "platform": "3",
+    "stopsAfter": ["FTP", "PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T20:15:00+05:30",
+    "trainNo": "90005",
+    "name": "Ganga Yamuna Superfast (Synthetic)",
+    "platform": "2",
+    "stopsAfter": ["PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T20:28:00+05:30",
+    "trainNo": "90006",
+    "name": "Kanpur–Fatehpur Fast (Synthetic)",
+    "platform": "7",
+    "stopsAfter": ["FTP"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T20:40:00+05:30",
+    "trainNo": "90007",
+    "name": "Vindhyachal Express (Synthetic)",
+    "platform": "5",
+    "stopsAfter": ["FTP", "PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T21:00:00+05:30",
+    "trainNo": "90008",
+    "name": "Kumbh Special (Synthetic)",
+    "platform": "1",
+    "stopsAfter": ["PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T21:18:00+05:30",
+    "trainNo": "90009",
+    "name": "Doab Express (Synthetic)",
+    "platform": "4",
+    "stopsAfter": ["FTP", "PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T21:35:00+05:30",
+    "trainNo": "90010",
+    "name": "Triveni Night Mail (Synthetic)",
+    "platform": "3",
+    "stopsAfter": ["FTP", "PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T21:55:00+05:30",
+    "trainNo": "90012",
+    "name": "Purvanchal Link (Synthetic)",
+    "platform": "2",
+    "stopsAfter": ["PRYJ"]
+  },
+  {
+    "stationDate": "CNB#2026-12-21",
+    "schedDep": "2026-12-21T22:15:00+05:30",
+    "trainNo": "90013",
+    "name": "Northern Fog Runner (Synthetic)",
+    "platform": "5",
+    "stopsAfter": ["FTP", "PRYJ"]
+  }
+]

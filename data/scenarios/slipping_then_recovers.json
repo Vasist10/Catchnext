@@ -1,0 +1,22 @@
+{
+  "id": "slipping_then_recovers",
+  "title": "Slipping then recovers",
+  "description": "Delay climbs from 0 to 13 minutes (WATCH), then recovers down to 4 minutes.",
+  "expectedAlerts": [],
+  "demonstrates": "Hysteresis: no crying wolf",
+  "virtualStart": "2026-12-21T17:40:00+05:30",
+  "virtualEnd": "2026-12-21T18:35:00+05:30",
+  "evalStepMin": 2,
+  "reports": [
+    { "t": "2026-12-21T17:40:00+05:30", "delayMin": 0, "lastStation": "ETW" },
+    { "t": "2026-12-21T17:44:00+05:30", "delayMin": 6, "lastStation": "ETW" },
+    { "t": "2026-12-21T17:48:00+05:30", "delayMin": 11, "lastStation": "ETW" },
+    { "t": "2026-12-21T17:50:00+05:30", "delayMin": 13, "lastStation": "ETW" },
+    { "t": "2026-12-21T17:58:00+05:30", "delayMin": 13, "lastStation": "ETW" },
+    { "t": "2026-12-21T18:06:00+05:30", "delayMin": 12, "lastStation": "ETW" },
+    { "t": "2026-12-21T18:12:00+05:30", "delayMin": 9, "lastStation": "ETW" },
+    { "t": "2026-12-21T18:18:00+05:30", "delayMin": 6, "lastStation": "ETW" },
+    { "t": "2026-12-21T18:24:00+05:30", "delayMin": 4, "lastStation": "CNB" },
+    { "t": "2026-12-21T18:30:00+05:30", "delayMin": 4, "lastStation": "CNB" }
+  ]
+}
