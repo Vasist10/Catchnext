@@ -73,10 +73,166 @@ code,
 }
 
 .app-shell {
-  max-width: 780px;
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 18px 16px 64px;
+  padding: 20px clamp(16px, 3vw, 36px) 64px;
   position: relative;
+}
+
+/* Widescreen responsive grids */
+.create-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.create-col {
+  min-width: 0;
+}
+
+.live-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.live-main,
+.live-side {
+  min-width: 0;
+}
+
+.live-top-pair {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.05fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.live-top-pair > .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 1080px) {
+  .live-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .create-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .live-top-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4-step handoff summary strip inside Junction Map */
+.handoff-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.handoff-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.handoff-backup {
+  background: linear-gradient(135deg, rgba(19, 52, 39, 0.72), rgba(14, 24, 20, 0.85));
+  border-color: var(--ok-border);
+}
+
+.handoff-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.handoff-step strong {
+  font-size: 14.5px;
+  color: #fff8ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.handoff-arrow {
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 18px;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .handoff-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .handoff-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .handoff-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Feature list card on Create screen */
+.feature-list {
+  display: grid;
+  gap: 10px;
+}
+
+.feature-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-sunk);
+  border: 1px solid rgba(235, 220, 198, 0.08);
+}
+
+.feature-num {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  background: rgba(232, 168, 56, 0.14);
+  border: 1px solid rgba(232, 168, 56, 0.35);
+  padding: 3px 7px;
+  border-radius: 7px;
+}
+
+.feature-row strong {
+  display: block;
+  font-size: 14.5px;
+  color: #fff8ed;
+}
+
+.feature-row span.small {
+  display: block;
 }
 
 /* Top Header */
@@ -237,12 +393,12 @@ code,
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid rgba(232, 168, 56, 0.28);
-  min-height: 290px;
+  min-height: 260px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 24px;
-  margin-bottom: 16px;
+  padding: clamp(20px, 3vw, 34px);
+  margin-bottom: 18px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
   animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -310,11 +466,12 @@ code,
 .hero-headline {
   margin: 0 0 10px;
   font-family: var(--font-display);
-  font-size: clamp(24px, 4.8vw, 34px);
-  line-height: 1.16;
+  font-size: clamp(26px, 3.6vw, 42px);
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #fff9f0;
+  max-width: 820px;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
 }
 
@@ -324,9 +481,9 @@ code,
 
 .hero-sub {
   margin: 0;
-  font-size: 14.5px;
-  color: rgba(245, 238, 226, 0.85);
-  max-width: 580px;
+  font-size: 15.5px;
+  color: rgba(245, 238, 226, 0.88);
+  max-width: 720px;
 }
 
 /* Live Screen Photo Header Banner */

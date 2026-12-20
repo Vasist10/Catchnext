@@ -144,70 +144,88 @@ export function LiveTripScreen({ tripId, onBack }: LiveTripScreenProps) {
             </div>
           </div>
 
-          <section className="card gauge-card">
-            <RiskGauge pMiss={ev.pMiss} confidence={ev.confidence} uncertain={ev.uncertain} />
-          </section>
-
           <RouteCorridorMap
-            trainNo={trip.leg1.trainNo}
+            leg1TrainNo={trip.leg1.trainNo}
+            leg2TrainNo={trip.leg2.trainNo}
             lastStation={ev.inputs.lastStation}
             transferStation={trip.leg1.transferStation}
             destination={trip.leg2.destination}
-            delayMin={ev.inputs.delayMin}
-            state={ev.state}
-            uncertain={ev.uncertain}
-          />
-
-          <ConnectionSlackBar
             schedArrIso={trip.leg1.schedArr}
             schedDepIso={trip.leg2.schedDep}
-            evaluation={ev}
+            delayMin={ev.inputs.delayMin}
+            stalenessMin={ev.slack.stalenessAdjustmentMin}
+            transferMin={ev.inputs.transferMin}
+            preset={ev.inputs.preset}
+            expectedSlackMin={ev.slack.expectedMin}
+            pMiss={ev.pMiss}
+            state={ev.state}
+            uncertain={ev.uncertain}
+            nextService={ev.nextService}
           />
 
-          <section className="card">
-            <h2 className="card-title">Live controls</h2>
-            <div className="preset-grid" role="group" aria-label="Switch platform change preset live">
-              {PRESET_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  disabled={busy}
-                  className={`preset-btn ${trip.preset === opt.id ? 'active' : ''}`}
-                  onClick={() => handlePresetChange(opt.id)}
-                >
-                  <strong>{opt.label}</strong>
-                  <span>{opt.subtitle}</span>
-                </button>
-              ))}
+          <div className="live-grid">
+            <div className="live-main">
+              <div className="live-top-pair">
+                <section className="card gauge-card">
+                  <RiskGauge pMiss={ev.pMiss} confidence={ev.confidence} uncertain={ev.uncertain} />
+                </section>
+
+                <ConnectionSlackBar
+                  schedArrIso={trip.leg1.schedArr}
+                  schedDepIso={trip.leg2.schedDep}
+                  evaluation={ev}
+                />
+              </div>
+
+              <RiskChart history={history} />
+              <AlertHistory alerts={alerts} />
             </div>
 
-            {trip.mode === 'replay' && (
-              <div className="controls-bar">
-                <select
-                  aria-label="Replay speed"
-                  className="select"
-                  style={{ width: 'auto', minHeight: 40 }}
-                  value={speed}
-                  onChange={(e) => setSpeed(Number(e.target.value))}
-                >
-                  <option value={30}>30×</option>
-                  <option value={60}>60×</option>
-                  <option value={120}>120×</option>
-                </select>
-                <button type="button" className="btn btn-sm" onClick={handleRestart} disabled={busy}>
-                  Restart replay
-                </button>
-                <span className="muted small">
-                  Replay runs server-side even if you close this tab.
-                </span>
-              </div>
-            )}
-          </section>
+            <aside className="live-side">
+              <section className="card">
+                <h2 className="card-title">Live controls</h2>
+                <div className="preset-grid" role="group" aria-label="Switch platform change preset live">
+                  {PRESET_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={busy}
+                      className={`preset-btn ${trip.preset === opt.id ? 'active' : ''}`}
+                      onClick={() => handlePresetChange(opt.id)}
+                    >
+                      <strong>{opt.label}</strong>
+                      <span>{opt.subtitle}</span>
+                    </button>
+                  ))}
+                </div>
 
-          <WhyPanel evaluation={ev} />
-          <BackupList nextService={ev.nextService} backups={ev.backups} />
-          <AlertHistory alerts={alerts} />
-          <RiskChart history={history} />
+                {trip.mode === 'replay' && (
+                  <div className="controls-bar">
+                    <select
+                      aria-label="Replay speed"
+                      className="select"
+                      style={{ width: 'auto', minHeight: 40 }}
+                      value={speed}
+                      onChange={(e) => setSpeed(Number(e.target.value))}
+                    >
+                      <option value={30}>30×</option>
+                      <option value={60}>60×</option>
+                      <option value={120}>120×</option>
+                    </select>
+                    <button type="button" className="btn btn-sm" onClick={handleRestart} disabled={busy}>
+                      Restart replay
+                    </button>
+                    <span className="muted small">
+                      Runs server-side even if you close this tab.
+                    </span>
+                  </div>
+                )}
+              </section>
+
+              <BackupList nextService={ev.nextService} backups={ev.backups} />
+              <WhyPanel evaluation={ev} />
+            </aside>
+          </div>
         </>
       )}
     </div>
