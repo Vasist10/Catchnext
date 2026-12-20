@@ -60,7 +60,14 @@ export default function App() {
 
       {loadError && !tripId && (
         <div className="error-box" role="alert">
-          {loadError}. Start the local server with <code>npm run local</code>.
+          {loadError}
+          {window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? (
+            <>
+              . Start the local server with <code>npm run local</code>.
+            </>
+          ) : (
+            '. Please check that VITE_API_URL is configured and try refreshing.'
+          )}
         </div>
       )}
 

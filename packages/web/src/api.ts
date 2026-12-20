@@ -18,7 +18,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
+  let data: { error?: { message?: string } } = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      if (!res.ok) {
+        throw new Error(`Request failed (${res.status}): ${text.slice(0, 120)}`);
+      }
+      throw new Error(`Unexpected non-JSON response from API (${res.status})`);
+    }
+  }
   if (!res.ok) {
     const message = data?.error?.message || `Request failed (${res.status})`;
     throw new Error(message);
