@@ -7,3 +7,4 @@ resolve_s3 = true
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = false
 no_fail_on_empty_changeset = true
+parameter_overrides = "CorsOrigin=https://catchnext.amplify.app"
