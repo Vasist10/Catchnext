@@ -49,12 +49,12 @@ export function RiskChart({ history }: RiskChartProps) {
       <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="auto" role="img">
         <defs>
           <linearGradient id="riskAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#e8a838" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#e8a838" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="delayBarGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#d94a30" stopOpacity="0.72" />
+            <stop offset="100%" stopColor="#d94a30" stopOpacity="0.18" />
           </linearGradient>
         </defs>
 
@@ -76,15 +76,15 @@ export function RiskChart({ history }: RiskChartProps) {
               y1={yRisk(level)}
               x2={width - padR}
               y2={yRisk(level)}
-              stroke="#64748b"
+              stroke="#8a8177"
               strokeDasharray="4 4"
               strokeWidth="1"
-              opacity="0.7"
+              opacity="0.65"
             />
-            <text x={padL - 6} y={yRisk(level) + 4} textAnchor="end" fill="#b0becf" fontSize="10.5">
+            <text x={padL - 6} y={yRisk(level) + 4} textAnchor="end" fill="#b5aba0" fontSize="10.5">
               {Math.round(level * 100)}%
             </text>
-            <text x={padL + 6} y={yRisk(level) - 4} fill="#94a3b8" fontSize="9" fontWeight="700" opacity="0.8">
+            <text x={padL + 6} y={yRisk(level) - 4} fill="#c4b9ab" fontSize="9" fontWeight="700" opacity="0.82">
               {label}
             </text>
           </g>
@@ -120,14 +120,14 @@ export function RiskChart({ history }: RiskChartProps) {
         />
 
         {/* Glowing live beacon at latest point */}
-        <circle className="pulse-ring" cx={lastX} cy={lastY} r="9" fill="#38bdf8" fillOpacity="0.28" />
-        <circle cx={lastX} cy={lastY} r="4.5" fill="#f8fafc" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle className="pulse-ring" cx={lastX} cy={lastY} r="9" fill="#e8a838" fillOpacity="0.3" />
+        <circle cx={lastX} cy={lastY} r="4.5" fill="#fff8ed" stroke="#e8a838" strokeWidth="2.5" />
 
         {/* Right axis delay labels */}
-        <text x={width - padR + 6} y={padT + 8} fill="#7dd3fc" fontSize="10.5">
+        <text x={width - padR + 6} y={padT + 8} fill="#ffac8a" fontSize="10.5">
           {Math.round(maxDelay)}m
         </text>
-        <text x={width - padR + 6} y={padT + plotH} fill="#7dd3fc" fontSize="10.5">
+        <text x={width - padR + 6} y={padT + plotH} fill="#ffac8a" fontSize="10.5">
           0m
         </text>
 
@@ -141,7 +141,7 @@ export function RiskChart({ history }: RiskChartProps) {
       </svg>
 
       <div className="muted small" style={{ marginTop: 4 }}>
-        White line: P(miss) % · Blue bars: estimated delay (min) · Bands: 25% WATCH, 50% AT RISK, 90% MISSED
+        Ivory line: P(miss) % · Crimson bars: estimated delay (min) · Bands: 25% WATCH, 50% AT RISK, 90% MISSED
       </div>
     </section>
   );

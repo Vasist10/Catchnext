@@ -119,33 +119,34 @@ export function CreateTripScreen({
 
   return (
     <form onSubmit={handleSubmit}>
-      <section className="hero-card">
-        <div className="hero-route-strip" aria-hidden="true">
-          <div className="route-node">
-            <strong>NDLS</strong>
-            <span>New Delhi</span>
-          </div>
-          <div className="route-rail">
-            <span className="route-train-dot" />
-          </div>
-          <div className="route-node route-node-mid">
-            <strong>{selectedSample?.leg1.transferStation ?? 'CNB'}</strong>
-            <span>{schedArr} → {schedDep}</span>
-          </div>
-          <div className="route-rail route-rail-dashed" />
-          <div className="route-node">
-            <strong>{selectedSample?.leg2.destination ?? 'PRYJ'}</strong>
-            <span>Prayagraj</span>
-          </div>
-        </div>
+      <section className="photo-hero">
+        <img
+          src="/images/hero-fog-train.jpg"
+          alt="Indian Railways express train arriving through golden winter fog"
+          className="photo-hero-img"
+        />
+        <div className="photo-hero-scrim" aria-hidden="true" />
+        <div className="photo-hero-mist" aria-hidden="true" />
 
-        <h2 className="hero-headline">
-          Know if you’ll <span className="text-gradient">catch your next train</span> before the fog gets worse.
-        </h2>
-        <p className="muted small" style={{ marginBottom: 0 }}>
-          Published NDLS → CNB → PRYJ Indian Railways reference schedules (platforms illustrative) · probabilistic risk
-          engine · automatic backup train ranking. No sign-up required.
-        </p>
+        <div className="photo-hero-content">
+          <div className="departure-ticker">
+            <span className="ticker-tag">WINTER FOG</span>
+            <span>
+              {selectedSample?.leg1.trainNo ?? '12302'} → {selectedSample?.leg2.trainNo ?? '12310'}
+            </span>
+            <span>
+              {selectedSample?.leg1.transferStation ?? 'CNB'} {schedArr} / {schedDep}
+            </span>
+          </div>
+
+          <h2 className="hero-headline">
+            Know if you’ll <span className="text-brass">catch your next train</span> before the fog thickens.
+          </h2>
+          <p className="hero-sub">
+            Published NDLS → CNB → PRYJ reference schedules (platforms illustrative) with probabilistic risk scoring
+            and automatic backup train ranking. No sign-up needed.
+          </p>
+        </div>
       </section>
 
       {error && (

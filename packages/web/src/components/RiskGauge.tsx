@@ -61,7 +61,7 @@ export function RiskGauge({ pMiss, confidence, uncertain }: RiskGaugeProps) {
         <path
           d={arcPath(0, 1)}
           fill="none"
-          stroke="#253447"
+          stroke="#2e2722"
           strokeWidth="24"
           strokeLinecap="round"
         />
@@ -70,7 +70,7 @@ export function RiskGauge({ pMiss, confidence, uncertain }: RiskGaugeProps) {
         <path
           d={arcPath(0, 1)}
           fill="none"
-          stroke="#0f1722"
+          stroke="#14100d"
           strokeWidth="18"
           strokeLinecap="round"
         />
@@ -109,7 +109,7 @@ export function RiskGauge({ pMiss, confidence, uncertain }: RiskGaugeProps) {
                 y1={inner.y}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="#e2e8f0"
+                stroke="#fff4e0"
                 strokeWidth="2"
                 strokeLinecap="round"
                 opacity="0.85"
@@ -118,7 +118,7 @@ export function RiskGauge({ pMiss, confidence, uncertain }: RiskGaugeProps) {
                 x={label.x}
                 y={label.y + 4}
                 textAnchor="middle"
-                fill="#9fb2c7"
+                fill="#b5aba0"
                 fontSize="11"
                 fontWeight="700"
               >
@@ -132,10 +132,10 @@ export function RiskGauge({ pMiss, confidence, uncertain }: RiskGaugeProps) {
         <g className="gauge-needle" style={{ transform: `rotate(${needleRotation}deg)` }}>
           <polygon
             points={`${CX - 3.5},${CY} ${CX + 3.5},${CY} ${CX},${CY - R + 12}`}
-            fill="#f8fafc"
+            fill="#fff8ed"
           />
-          <circle cx={CX} cy={CY} r="10" fill="#162130" stroke={accent} strokeWidth="3.5" />
-          <circle cx={CX} cy={CY} r="3" fill="#f8fafc" />
+          <circle cx={CX} cy={CY} r="10" fill="#1f1916" stroke={accent} strokeWidth="3.5" />
+          <circle cx={CX} cy={CY} r="3" fill="#fff8ed" />
         </g>
       </svg>
 

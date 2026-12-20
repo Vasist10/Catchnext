@@ -74,7 +74,7 @@ export function RouteCorridorMap({
         <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="auto" role="img">
           <defs>
             <linearGradient id="trackDoneGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="0%" stopColor="#e8a838" />
               <stop offset="100%" stopColor={accent} />
             </linearGradient>
             <filter id="nodeGlow" x="-60%" y="-60%" width="220%" height="220%">
@@ -92,7 +92,7 @@ export function RouteCorridorMap({
             y1={trackY}
             x2={xAt(stations.length - 1)}
             y2={trackY}
-            stroke="#2c3b4c"
+            stroke="#362f2a"
             strokeWidth="5"
             strokeLinecap="round"
           />
@@ -103,8 +103,8 @@ export function RouteCorridorMap({
             y1={trackY}
             x2={xAt(destIdx)}
             y2={trackY}
-            stroke="#38bdf8"
-            strokeOpacity="0.45"
+            stroke="#e8a838"
+            strokeOpacity="0.52"
             strokeWidth="4"
             strokeDasharray="6 7"
             strokeLinecap="round"
@@ -136,8 +136,8 @@ export function RouteCorridorMap({
                     cx={x}
                     cy={trackY}
                     r="12"
-                    fill="#0e1824"
-                    stroke="#38bdf8"
+                    fill="#191410"
+                    stroke="#e8a838"
                     strokeWidth="2"
                     strokeDasharray="3 2"
                   />
@@ -160,8 +160,8 @@ export function RouteCorridorMap({
                   cx={x}
                   cy={trackY}
                   r={isCurrent ? 7 : isTransfer || isDest ? 6 : 4.2}
-                  fill={isCurrent ? accent : passed ? '#38bdf8' : isTransfer ? '#0e1824' : '#1e2a37'}
-                  stroke={isCurrent ? '#f8fafc' : isTransfer || isDest ? '#38bdf8' : '#4a6078'}
+                  fill={isCurrent ? accent : passed ? '#e8a838' : isTransfer ? '#191410' : '#2c2520'}
+                  stroke={isCurrent ? '#fff8ed' : isTransfer || isDest ? '#e8a838' : '#6f645b'}
                   strokeWidth={isCurrent ? 2.5 : 1.8}
                   filter={isCurrent ? 'url(#nodeGlow)' : undefined}
                 />
@@ -193,7 +193,7 @@ export function RouteCorridorMap({
                   x={x}
                   y={trackY + 26}
                   textAnchor="middle"
-                  fill={isCurrent || isTransfer || isDest ? '#f1f5f9' : '#94a3b8'}
+                  fill={isCurrent || isTransfer || isDest ? '#fff8ed' : '#b5aba0'}
                   fontSize="11"
                   fontWeight={isCurrent || isTransfer || isDest ? '800' : '600'}
                 >
@@ -203,7 +203,7 @@ export function RouteCorridorMap({
                   x={x}
                   y={trackY + 40}
                   textAnchor="middle"
-                  fill="#6e8299"
+                  fill="#8a8177"
                   fontSize="9.5"
                 >
                   {isTransfer ? 'Transfer' : isDest ? 'Dest' : st.label}

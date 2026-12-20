@@ -57,7 +57,7 @@ export default function App() {
             <p className="brand-sub">Connection risk & backup alerts</p>
           </div>
         </div>
-        <span className="badge">
+        <span className="badge badge-gold">
           {corridor?.scheduleType === 'published_reference' ? 'Ref. schedule' : 'Synthetic data'}
         </span>
       </header>

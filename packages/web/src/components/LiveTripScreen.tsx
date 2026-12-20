@@ -117,21 +117,31 @@ export function LiveTripScreen({ tripId, onBack }: LiveTripScreenProps) {
         <div className="card">Loading trip evaluation…</div>
       ) : (
         <>
-          <div className={`state-banner state-${ev.state}`} role="status" aria-live="polite">
-            <div className="state-banner-head">
-              <div className="badge-row">
-                <span className="state-word">{stateDisplayLabel(ev.state)}</span>
-                {ev.uncertain && <span className="badge badge-uncertain">UNCERTAIN</span>}
+          <div className={`live-photo-banner state-${ev.state}`} role="status" aria-live="polite">
+            <img
+              src="/images/corridor-dawn.jpg"
+              alt="Railway tracks curving into golden winter fog"
+              className="live-photo-banner-img"
+            />
+            <div className="live-photo-banner-scrim" aria-hidden="true" />
+            <div className="live-photo-banner-content">
+              <div className="state-banner-head">
+                <div className="badge-row">
+                  <span className="state-word">{stateDisplayLabel(ev.state)}</span>
+                  {ev.uncertain && <span className="badge badge-uncertain">UNCERTAIN</span>}
+                </div>
+                <span className="small mono" style={{ color: '#fff4df' }}>
+                  updated {Math.round(ev.inputs.dataAgeMin)}m ago · {formatTimeShort(ev.evaluatedAt)}
+                </span>
               </div>
-              <span className="small" style={{ color: 'var(--text)' }}>
-                updated {Math.round(ev.inputs.dataAgeMin)} min ago · {formatTimeShort(ev.evaluatedAt)}
-              </span>
+              <p className="state-sentence">
+                Train <strong className="mono">{trip.leg1.trainNo}</strong> is{' '}
+                <strong>{ev.inputs.delayMin.toFixed(0)} min late</strong> for your{' '}
+                <strong className="mono">{formatTimeShort(trip.leg2.schedDep)}</strong> connection at{' '}
+                <strong>{trip.leg1.transferStation}</strong>.
+                {trip.replayCompleted ? ' Replay complete.' : ''}
+              </p>
             </div>
-            <p className="state-sentence">
-              Train {trip.leg1.trainNo} is {ev.inputs.delayMin.toFixed(0)} min late for your{' '}
-              {formatTimeShort(trip.leg2.schedDep)} connection at {trip.leg1.transferStation}.
-              {trip.replayCompleted ? ' Replay complete.' : ''}
-            </p>
           </div>
 
           <section className="card gauge-card">
