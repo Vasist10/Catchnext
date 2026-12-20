@@ -4,6 +4,6 @@ version = 0.1
 stack_name = "fog-mode"
 region = "ap-south-1"
 resolve_s3 = true
-capabilities = "CAP_IAM"
+capabilities = "CAPABILITY_IAM"
 confirm_changeset = false
 no_fail_on_empty_changeset = true

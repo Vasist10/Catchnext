@@ -13,7 +13,14 @@ const ALERT_TOPIC_ARN = process.env.ALERT_TOPIC_ARN ?? '';
 
 export async function handler(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> {
   const method = event.requestContext.http.method;
-  const path = event.rawPath;
+  const stage = event.requestContext.stage;
+  const rawPath = event.rawPath;
+  const path =
+    stage && stage !== '$default' && rawPath.startsWith(`/${stage}/`)
+      ? rawPath.slice(stage.length + 1)
+      : stage && stage !== '$default' && rawPath === `/${stage}`
+        ? '/'
+        : rawPath;
   const body = event.isBase64Encoded && event.body
     ? Buffer.from(event.body, 'base64').toString('utf8')
     : event.body;

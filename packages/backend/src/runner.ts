@@ -184,11 +184,7 @@ export async function evaluateTripOnceNow(
       const scenario = staticData.scenarioMap.get(trip.scenarioId ?? '');
       if (scenario) {
         const adapter = new ReplayAdapter(scenario, trip.tripId, trip.leg1.trainNo);
-        const obs = adapter.getObservation(evalTimeIso);
-        if (obs) {
-          await store.putObservation(obs);
-          latestObs = obs;
-        }
+        latestObs = adapter.getObservation(evalTimeIso);
       }
     } else {
       latestObs = await store.getLatestObservation(`${trip.leg1.trainNo}#${trip.leg1.date}`, evalTimeIso);
