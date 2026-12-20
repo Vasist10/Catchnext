@@ -15,6 +15,45 @@ interface CreateTripScreenProps {
   onCreated: (tripId: string) => void;
 }
 
+function minutesBetweenHHMM(arr: string, dep: string): number | null {
+  const m1 = arr.match(/^(\d{2}):(\d{2})$/);
+  const m2 = dep.match(/^(\d{2}):(\d{2})$/);
+  if (!m1 || !m2) return null;
+  const t1 = Number(m1[1]) * 60 + Number(m1[2]);
+  const t2 = Number(m2[1]) * 60 + Number(m2[2]);
+  return t2 - t1;
+}
+
+function PresetIcon({ id }: { id: PresetId }) {
+  if (id === 'solo') {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="5" r="2.5" />
+        <path d="M9 20l2-6-2-4 5-1 3 4" />
+        <path d="M13 14l2 6" />
+      </svg>
+    );
+  }
+  if (id === 'standard') {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="5" r="2.5" />
+        <path d="M12 8v7l-3 5" />
+        <path d="M12 15l3 5" />
+        <path d="M8 11h8" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="8" cy="6" r="2" />
+      <circle cx="16" cy="8" r="1.8" />
+      <path d="M5 19v-5a3 3 0 0 1 6 0v5" />
+      <path d="M14 19v-4a2.2 2.2 0 0 1 4.4 0v4" />
+    </svg>
+  );
+}
+
 export function CreateTripScreen({
   corridor,
   scenarios,
@@ -35,6 +74,9 @@ export function CreateTripScreen({
 
   const selectedSample = corridor?.sampleTrips[sampleIdx] ?? defaultSample;
   const selectedScenario = scenarios.find((s) => s.id === scenarioId);
+  const selectedPreset = PRESET_OPTIONS.find((p) => p.id === preset)!;
+  const windowMin = minutesBetweenHHMM(schedArr, schedDep);
+  const cushionMin = windowMin !== null ? windowMin - selectedPreset.minutes : null;
 
   useEffect(() => {
     if (selectedSample) {
@@ -77,16 +119,34 @@ export function CreateTripScreen({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="card">
-        <p style={{ marginTop: 0, fontSize: 17 }}>
-          Your Rajdhani is 18 minutes late. Your connection is 68% likely to be missed. Here is the 00:20 Lichchhavi
-          Express.
-        </p>
+      <section className="hero-card">
+        <div className="hero-route-strip" aria-hidden="true">
+          <div className="route-node">
+            <strong>NDLS</strong>
+            <span>New Delhi</span>
+          </div>
+          <div className="route-rail">
+            <span className="route-train-dot" />
+          </div>
+          <div className="route-node route-node-mid">
+            <strong>{selectedSample?.leg1.transferStation ?? 'CNB'}</strong>
+            <span>{schedArr} → {schedDep}</span>
+          </div>
+          <div className="route-rail route-rail-dashed" />
+          <div className="route-node">
+            <strong>{selectedSample?.leg2.destination ?? 'PRYJ'}</strong>
+            <span>Prayagraj</span>
+          </div>
+        </div>
+
+        <h2 className="hero-headline">
+          Know if you’ll <span className="text-gradient">catch your next train</span> before the fog gets worse.
+        </h2>
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Built on published NDLS → CNB → PRYJ Indian Railways reference schedules (platform numbers illustrative) with
-          recorded winter-fog replay scenarios and an optional pluggable live feed adapter. No sign-up required.
+          Published NDLS → CNB → PRYJ Indian Railways reference schedules (platforms illustrative) · probabilistic risk
+          engine · automatic backup train ranking. No sign-up required.
         </p>
-      </div>
+      </section>
 
       {error && (
         <div className="error-box" role="alert">
@@ -95,7 +155,39 @@ export function CreateTripScreen({
       )}
 
       <div className="card">
-        <h2 className="card-title">1. Pick connection (published NDLS–CNB–PRYJ schedule)</h2>
+        <div className="corridor-header">
+          <h2 className="card-title" style={{ margin: 0 }}>
+            1. Pick connection
+          </h2>
+          {cushionMin !== null && (
+            <span
+              className="badge"
+              style={{
+                borderColor:
+                  windowMin! < 5
+                    ? '#d1384f'
+                    : cushionMin < 5
+                      ? '#c25525'
+                      : cushionMin < 15
+                        ? '#9a6e16'
+                        : '#1e6b4f',
+                color:
+                  windowMin! < 5
+                    ? '#ff91a0'
+                    : cushionMin < 5
+                      ? '#ff9c73'
+                      : cushionMin < 15
+                        ? '#ffd470'
+                        : '#7ef2be',
+              }}
+            >
+              {windowMin! < 5
+                ? 'Window < 5 min'
+                : `${windowMin}m window · ${cushionMin >= 0 ? `${cushionMin}m cushion` : `${Math.abs(cushionMin)}m short`}`}
+            </span>
+          )}
+        </div>
+
         <div className="field">
           <label htmlFor="sample-trip">Quick train pair</label>
           <select
@@ -141,7 +233,7 @@ export function CreateTripScreen({
           </div>
         </div>
         <p className="muted small" style={{ margin: 0 }}>
-          Tip: adjust arrival/departure times above to test tight vs. generous transfer windows.
+          Tweak arrival/departure times above to preview how your cushion changes live.
         </p>
       </div>
 
@@ -156,6 +248,9 @@ export function CreateTripScreen({
               onClick={() => setPreset(opt.id)}
               aria-pressed={preset === opt.id}
             >
+              <div className="preset-icon">
+                <PresetIcon id={opt.id} />
+              </div>
               <strong>{opt.label}</strong>
               <span>{opt.subtitle}</span>
             </button>
@@ -172,7 +267,7 @@ export function CreateTripScreen({
             onClick={() => setMode('replay')}
           >
             <strong>Simulated replay</strong>
-            <span>Recommended for demo (deterministic)</span>
+            <span>Fast deterministic demo</span>
           </button>
           <button
             type="button"
@@ -180,7 +275,7 @@ export function CreateTripScreen({
             onClick={() => setMode('live')}
           >
             <strong>Live feed (LiveAdapter)</strong>
-            <span>{liveFeedConfigured ? 'API configured' : 'No upstream key — tests UNCERTAIN silence'}</span>
+            <span>{liveFeedConfigured ? 'API configured' : 'Demonstrates UNCERTAIN silence'}</span>
           </button>
         </div>
 
@@ -243,14 +338,13 @@ export function CreateTripScreen({
             onChange={(e) => setEmail(e.target.value)}
           />
           <p className="muted small" style={{ margin: '6px 0 0' }}>
-            AWS SNS will send one confirmation link first — click it to receive emails for this trip only (filtered by{' '}
-            <code>tripId</code>).
+            AWS SNS sends one confirmation link first — click it to receive alerts for this trip only.
           </p>
         </div>
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting || !selectedSample}>
-        {submitting ? 'Starting watch…' : 'Start watching connection'}
+        {submitting ? 'Starting watch…' : 'Start watching connection →'}
       </button>
     </form>
   );

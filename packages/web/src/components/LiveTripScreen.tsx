@@ -11,8 +11,10 @@ import {
 } from '../types';
 import { AlertHistory } from './AlertHistory';
 import { BackupList } from './BackupList';
+import { ConnectionSlackBar } from './ConnectionSlackBar';
 import { RiskChart } from './RiskChart';
 import { RiskGauge } from './RiskGauge';
+import { RouteCorridorMap } from './RouteCorridorMap';
 import { WhyPanel } from './WhyPanel';
 
 interface LiveTripScreenProps {
@@ -83,15 +85,19 @@ export function LiveTripScreen({ tripId, onBack }: LiveTripScreenProps) {
   const ev = trip?.evaluation;
 
   return (
-    <div>
+    <div data-state={ev?.state ?? 'OK'}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <button type="button" className="link-btn" onClick={onBack}>
           ← New trip
         </button>
         {trip?.mode === 'replay' ? (
-          <span className="badge badge-sim">Simulated feed · {trip.scenarioId}</span>
+          <span className="badge badge-sim">
+            <span className="live-dot" /> Simulated feed · {trip.scenarioId}
+          </span>
         ) : trip?.mode === 'live' ? (
-          <span className="badge">Live mode (LiveAdapter)</span>
+          <span className="badge badge-sim">
+            <span className="live-dot" /> Live mode (LiveAdapter)
+          </span>
         ) : null}
       </div>
 
@@ -128,9 +134,25 @@ export function LiveTripScreen({ tripId, onBack }: LiveTripScreenProps) {
             </p>
           </div>
 
-          <section className="card">
+          <section className="card gauge-card">
             <RiskGauge pMiss={ev.pMiss} confidence={ev.confidence} uncertain={ev.uncertain} />
           </section>
+
+          <RouteCorridorMap
+            trainNo={trip.leg1.trainNo}
+            lastStation={ev.inputs.lastStation}
+            transferStation={trip.leg1.transferStation}
+            destination={trip.leg2.destination}
+            delayMin={ev.inputs.delayMin}
+            state={ev.state}
+            uncertain={ev.uncertain}
+          />
+
+          <ConnectionSlackBar
+            schedArrIso={trip.leg1.schedArr}
+            schedDepIso={trip.leg2.schedDep}
+            evaluation={ev}
+          />
 
           <section className="card">
             <h2 className="card-title">Live controls</h2>
